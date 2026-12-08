@@ -1,16 +1,54 @@
 import Mathlib
 
 /-!
-# Equal-order disjoint 2-regular subgraphs of cubic graphs
+# Two vertex-disjoint cycles of half length in cubic graphs
 
 Source: https://mathoverflow.net/questions/61531
 Credit: @romechenko
 
-A 2-factor in the question is a nonempty 2-regular subgraph on its
-own vertex set. The two vertex sets are disjoint and have the same
-size. The two decision languages use cubic graphs and planar cubic
-bipartite graphs respectively. NP-completeness uses polynomial-time
-many-one reductions of Boolean strings.
+The question (one revision, no answers): "Finding a connected 2-factor
+that contains every node in cubic graphs is NP-complete since it is
+equivalent to the Hamiltonian cycle problem. I'm interested in the
+complexity of finding vertex disjoint 2-factors with equal cardinality
+in cubic graphs. [...] Also, What is the complexity of finding vertex
+disjoint 2-factors with equal cardinality in planar cubic bipartite
+graphs? Is it NP-complete?" The asker's only comment: "NP-completeness
+refers to the decision version of the problem."
+
+Formalization notes.
+* Reading of "vertex disjoint 2-factors with equal cardinality". Two
+  2-factors in the usual (spanning) sense cannot be vertex disjoint, so
+  the phrase needs a reading. The asker cross-posted the same text two
+  days later as cstheory.stackexchange.com/questions/6107 ("I posted
+  this on mathoverflow but with no luck"). There a commenter asked
+  whether a single 2-factor split into two equal groups of cycles was
+  meant, another said the asker "wants to find two vertex-disjoint
+  (|V|/2)-cycles", and the asker then edited the question (revision 3)
+  to "finding two vertex-disjoint (|V|/2)-cycles in cubic graphs" and
+  "(|V|/2)-cycles with equal cardinality in planar cubic bipartite
+  graphs". This file uses that clarified reading: `G` has two
+  vertex-disjoint cycles, each of length (= number of vertices) `n / 2`.
+  Together they cover all `n` vertices, so they form a 2-factor with
+  exactly two cycles of equal length.
+* The earlier version of this file let the two vertex sets miss
+  vertices and allowed several cycles per side. Then every large enough
+  cubic graph is a YES instance (Erdős–Pósa plus pigeonhole on unions
+  of disjoint cycles), so that `main` was equivalent to P = NP.
+* The other reading ("one 2-factor whose cycles split into two groups of
+  `n / 2` vertices each") is a different problem on small graphs
+  (12-vertex cubic graphs separate the two), and the asker's edit chose
+  the two-cycle reading, so it is not used.
+* Graphs need not be connected; neither question asks for it.
+* `Planar` is a straight-line crossing-free drawing (equivalent to
+  planarity by Fáry's theorem); `Bipartite` is 2-colourability.
+* NP-completeness uses polynomial-time many-one reductions of Boolean
+  strings, with the Turing machines of `Turing.TM2ComputableInPolyTime`.
+* Status: known, not open. An accepted answer on cstheory 6107 proves
+  NP-completeness for cubic graphs, and a comment there notes that two
+  disjoint copies of a Hamiltonian-cycle instance already work. The same
+  two-copy reduction, from Hamiltonicity of 2-connected cubic planar
+  bipartite graphs (Akiyama–Nishizeki–Saito, J. Inf. Process. 3 (1980)
+  73–76), gives the planar bipartite case.
 -/
 
 namespace OMA.S_mo_61531
@@ -38,10 +76,10 @@ noncomputable def graphCode {n : ℕ} (G : SimpleGraph (Fin n)) : List Bool := b
 def Regular {V : Type*} (G : SimpleGraph V) (d : ℕ) : Prop :=
   ∀ x, (G.neighborSet x).ncard = d
 
-def PairedFactors {n : ℕ} (G : SimpleGraph (Fin n)) : Prop :=
-  ∃ S T : Finset (Fin n), S.Nonempty ∧ Disjoint S T ∧ S.card = T.card ∧
-    (∃ F : SimpleGraph (↥(S : Set (Fin n))), F ≤ G.induce (S : Set (Fin n)) ∧ Regular F 2) ∧
-    (∃ F : SimpleGraph (↥(T : Set (Fin n))), F ≤ G.induce (T : Set (Fin n)) ∧ Regular F 2)
+/-- `G` has two vertex-disjoint cycles, each of length `n / 2`. -/
+def TwoHalfCycles {n : ℕ} (G : SimpleGraph (Fin n)) : Prop :=
+  ∃ (u v : Fin n) (c : G.Walk u u) (d : G.Walk v v), c.IsCycle ∧ d.IsCycle ∧
+    2 * c.length = n ∧ 2 * d.length = n ∧ Disjoint c.support.toFinset d.support.toFinset
 
 def Planar {n : ℕ} (G : SimpleGraph (Fin n)) : Prop :=
   ∃ p : Fin n → ℝ × ℝ, Function.Injective p ∧
@@ -54,9 +92,9 @@ def Bipartite {n : ℕ} (G : SimpleGraph (Fin n)) : Prop :=
 
 theorem main :
     IsNPComplete {x | ∃ (n : ℕ) (G : SimpleGraph (Fin n)), x = graphCode G ∧
-      Regular G 3 ∧ PairedFactors G} ∧
+      Regular G 3 ∧ TwoHalfCycles G} ∧
     IsNPComplete {x | ∃ (n : ℕ) (G : SimpleGraph (Fin n)), x = graphCode G ∧
-      Regular G 3 ∧ Planar G ∧ Bipartite G ∧ PairedFactors G} := by
+      Regular G 3 ∧ Planar G ∧ Bipartite G ∧ TwoHalfCycles G} := by
   sorry
 
 end OMA.S_mo_61531
