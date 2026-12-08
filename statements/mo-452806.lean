@@ -3,11 +3,13 @@ import Mathlib
 /-!
 # K⟨x, y⟩ / ⟨x², xy + y²⟩ is a 6-dimensional algebra with an admissible ideal
 
-Source: https://mathoverflow.net/questions/452806, question body. The asker classifies the
-noncommutative polynomials f for which A_f = K⟨x, y⟩ / ⟨x², f⟩ is finite dimensional and the
-ideal I_f = ⟨x², f⟩ is admissible (J^n ⊆ I_f ⊆ J² for some n ≥ 2, where J = ⟨x, y⟩), and gives as
-an example that f = xy + y² works and gives a 6-dimensional algebra. That example is stated
-here, for every field K.
+Source: https://mathoverflow.net/questions/452806, question body (one revision, no answers, no
+comments). The asker's Question 1 is "For which non-commutative polynomials f in two variables is
+the K-algebra A_f = K⟨x, y⟩ / ⟨x², f⟩ finite dimensional and the ideal I_f = ⟨x², f⟩ admissible?"
+(admissible: J^n ⊆ I_f ⊆ J² for some n ≥ 2, where J = ⟨x, y⟩). The asker does not give a
+classification; the body gives, as an example, that f = xy + y² works and gives a 6-dimensional
+algebra. Only that example is stated here, for every field K. It is the asker's worked example,
+not the question: this id does not formalize Question 1.
 
 Conventions: K⟨x, y⟩ is FreeAlgebra K (Fin 2) with x = ι 0 and y = ι 1; A_f is the quotient
 RingQuot by the relation identifying x² and xy + y² with 0 (the quotient by the two-sided ideal
@@ -20,6 +22,14 @@ Credit: @yhay81
 
 Not stated: the classification question itself, and the question's other two examples
 (f = xy + yx + y² giving an infinite-dimensional algebra, f = yx + xy² + y³ a non-admissible one).
+Question 1 asks "for which f" without proposing a list or a criterion, so it has no fixed yes/no
+target; any closed `main` would be a classification chosen by the formalizer, not by the asker.
+Two remarks for a future statement. Admissibility already implies finite dimensionality (A_f is
+then a quotient of K⟨x, y⟩ / J^n), so the question is "for which f ∈ J² is J^n ⊆ I_f for some n".
+For homogeneous quadratic f = a·xy + b·yx + c·y², I_f is admissible iff c ≠ 0 and a ≠ b: if c = 0,
+y^n ∉ I_f; if c = 1 and a = b, then f ≡ (y + a·x)² mod x², giving K⟨x, u⟩ / ⟨x², u²⟩; if c = 1
+and a ≠ b, the substitution u = y + b·x, x' = (a - b)·x turns I_f into ⟨x'², x'u + u²⟩, the
+example stated here.
 -/
 
 namespace OMA.S_mo_452806
