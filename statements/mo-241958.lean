@@ -5,6 +5,11 @@ import Mathlib
 Source: https://mathoverflow.net/questions/241958
 Credit: @RGerhardt-Pressmind
 
+The source (no answers or comments; revision 2 only added the Petersen
+background) asks: "For which cycle types is this problem polynomial-time
+solvable? Is there a known dichotomy for efficiently solvable cases vs
+NP-complete cases?"
+
 The input type lists all cycle lengths, including multiplicities. Fixing one
 finite list already fixes the graph order, so an asymptotic complexity
 classification must refer to families of types. The source does not specify a
@@ -13,6 +18,29 @@ polynomial-time recognizable families of valid cycle types. P and NP-complete
 are conventional nonexclusive alternatives. We use binary strings, a finite
 multitape Turing machine, and polynomial-time many-one reductions. Invalid
 encodings are negative instances. A cubic bridgeless input need not be connected.
+
+Status of the uniform reading (review issue #229879). `main` below, the
+uniform dichotomy, is equivalent to P = NP (informal proof; Mathlib has no
+composition lemma for polynomial-time TM2 machines):
+* P = NP gives `main`: if `typeLanguage F` is in P then `factorLanguage F` is
+  in NP (guess the cycles), hence in P, the first disjunct.
+* P ≠ NP refutes `main`: the one-cycle family gives Hamiltonian cycle on
+  bridgeless cubic graphs, an NP-complete language L (Garey-Johnson-Tarjan
+  1976). Ladner's theorem in Schoening's uniform-diagonalization form gives a
+  polynomial-time set H, whose membership depends only on the word length,
+  such that L ∩ H is neither in P nor NP-complete. Every word of L has length
+  n^2 + 2n + 2 for its order n, so L ∩ H is `factorLanguage` of the family
+  of one-entry types [n] with n in a polynomial-time set S.
+So a proof of `main` would prove P = NP and a disproof would prove P ≠ NP;
+`main` is not an open question about cycle types. A dichotomy between P and
+NP-complete is only informative when P ≠ NP, which the question presupposes,
+and under that assumption the uniform answer is "no" by the argument above:
+that is `NoUniformDichotomy`, a known consequence of Ladner's theorem, not an
+open problem. "For which cycle types" asks for a classification of natural
+families and has no fixed closed target. `main` is kept byte for byte so that
+reduction R1 and its proved steps stay valid; whether to retire this id,
+replace `main` by `NoUniformDichotomy`, or file that under a new id is left to
+the maintainers.
 -/
 
 namespace OMA.S_mo_241958
@@ -143,6 +171,17 @@ def boundedExceptional (B : ℕ) : TypeFamily :=
 
 def trianglesAndOne (t : ℕ) : TypeFamily :=
   fun lengths => ∃ k : ℕ, 3 < k ∧ lengths = List.replicate t 3 ++ [k]
+
+/-- P ≠ NP for the classes `InP` and `InNP` of this file. -/
+def PneNP : Prop := ∃ A : Set Word, InNP A ∧ ¬ InP A
+
+/-- The answer the question presupposes under the uniform reading: if P ≠ NP,
+some polynomial-time recognizable family of cycle types gives a language that
+is neither in P nor NP-complete (Ladner 1975, Schoening 1982), so no uniform
+dichotomy exists. Known, not open; see the header. -/
+def NoUniformDichotomy : Prop :=
+  PneNP → ∃ F : TypeFamily, InP (typeLanguage F) ∧
+    ¬ InP (factorLanguage F) ∧ ¬ NPComplete (factorLanguage F)
 
 /-- Local structure on the polynomial side of the partial classification. -/
 def recognitionLemmas : Prop :=
