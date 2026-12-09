@@ -4,13 +4,35 @@ import Mathlib
 # MathOverflow 355337
 
 Source: https://mathoverflow.net/questions/355337
+("Is having no rational point always witnessed over a place?",
+Fabian Meumertzheim, 2020; one revision, no answers.)
 
 Let `K` be a finitely generated extension of `ℚ` of transcendence degree
 at least 1. If a projective variety `Y` over `ℚ` has no `K`-point, must
 there exist a place of `K/ℚ` whose residue field `L` has strictly smaller
 transcendence degree over `ℚ` and such that `Y` also has no `L`-point?
--/
 
+Formalization notes.
+* "Projective variety `Y/ℚ`" is encoded as a closed subscheme of
+  projective `n`-space `ℙⁿ_ℚ = Proj ℚ[X₀, …, Xₙ]` for some `n`, with the
+  structure morphism to `Spec ℚ` induced by the embedding. This forces `Y`
+  to be of finite type (and proper) over `ℚ`. An earlier version allowed a
+  closed subscheme of `Proj 𝒜` for an arbitrary graded ring `𝒜` with
+  `𝒜₀ ≅ ℚ`; that admits schemes of infinite type, such as the
+  non-quasi-compact disjoint union of `Spec E` over infinitely many number
+  fields `E` that the first accepted disproof used, which is not a variety.
+* Reducedness does not matter, because a morphism from the spectrum of a
+  field factors through the reduced subscheme. Irreducibility is not
+  imposed: the asker's related math.SE question 3550280 is about finite
+  unions of subvarieties, and a "yes" for all closed subschemes covers
+  every narrower convention for "variety". A maintainer who prefers the
+  integral (or geometrically integral) reading can add `IsIntegral Y`.
+* A finitely generated field extension of `ℚ` is
+  `Algebra.EssFiniteType ℚ K`. A place is encoded as in the source by its
+  valuation ring `V ⊇ ℚ` and a surjective `ℚ`-algebra map `V → L`
+  sending inverses of non-members of `V` to `0` (`PlaceOverQ`).
+* `F`-points are `ℚ`-morphisms `Spec F ⟶ Y` (`HasPointOver`).
+-/
 open AlgebraicGeometry CategoryTheory
 
 namespace OMA.S_mo_355337
@@ -40,17 +62,24 @@ def HasPointOver {Y : Scheme} (w : Y ⟶ Spec (.of ℚ)) (F : Type) [Field F] [A
   ∃ f : Spec (.of F) ⟶ Y,
     f ≫ w = Spec.map (CommRingCat.ofHom (algebraMap ℚ F))
 
-/-- A scheme over `ℚ` that is a closed subscheme of some `Proj 𝒜`,
-with structure morphism identified with `Spec ℚ`. This is the Mathlib
-formulation of a projective scheme over `ℚ`. -/
+noncomputable instance gradedPoly (n : ℕ) :
+    GradedAlgebra (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) ℚ) :=
+  MvPolynomial.gradedAlgebra
+
+/-- Projective `n`-space over `ℚ`, as `Proj ℚ[X₀, …, Xₙ]`. -/
+noncomputable abbrev Pn (n : ℕ) : Scheme := Proj (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) ℚ)
+
+/-- The structure morphism `ℙⁿ_ℚ ⟶ Spec ℚ`. -/
+noncomputable def PnToQ (n : ℕ) : Pn n ⟶ Spec (.of ℚ) :=
+  Proj.toSpecZero (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) ℚ) ≫
+    Spec.map (CommRingCat.ofHom
+      (algebraMap ℚ (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) ℚ 0)))
+
+/-- A projective scheme over `ℚ`: a closed subscheme of some `ℙⁿ_ℚ`,
+with structure morphism induced by the embedding. Such a scheme is of
+finite type over `ℚ`. -/
 def IsProjectiveOverQ {Y : Scheme} (w : Y ⟶ Spec (.of ℚ)) : Prop :=
-  ∃ (σ A : Type) (_ : CommRing A) (_ : SetLike σ A) (_ : AddSubgroupClass σ A)
-    (𝒜 : ℕ → σ) (_ : GradedRing 𝒜)
-    (e : (𝒜 0 : Type) ≃+* ℚ)
-    (i : Y ⟶ Proj 𝒜),
-      IsClosedImmersion i ∧
-        i ≫ Proj.toSpecZero 𝒜 =
-          w ≫ Spec.map (CommRingCat.ofHom e.toRingHom)
+  ∃ (n : ℕ) (i : Y ⟶ Pn n), IsClosedImmersion i ∧ i ≫ PnToQ n = w
 
 theorem main :
     ∀ (K : Type) [Field K] [Algebra ℚ K] [Algebra.EssFiniteType ℚ K],
