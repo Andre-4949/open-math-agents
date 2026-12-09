@@ -37,6 +37,30 @@ A classical solution is in particular a viscosity solution. By the uniqueness re
 the question, the nonzero solution cannot grow at most polynomially.
 
 Not stated here: the other parts of the question (which solutions matter in applications).
+
+Formalization notes.
+* Where the second solution must be nonzero. Every condition in `IsClassicalSolution` concerns
+  times `t ≥ 0` only, so the values of `u` at negative times are unconstrained. The nonzero
+  witness is therefore required at a time `t ≥ 0` (`∃ t x, 0 ≤ t ∧ u t x ≠ 0`). An earlier version
+  of this file asked only for `∃ t x, u t x ≠ 0`; that was met by a function that is `0` for
+  `t ≥ 0` and `1` for `t < 0`, which is the same solution as `u ≡ 0` on the half-space the question
+  is about (review issue #231836). Since `u (0, x) = φ x = 0`, asking for `0 ≤ t` is the same as
+  asking for `0 < t`.
+* The question names the general Kolmogorov equation; the example `σ ≡ √2`, `μ ≡ 0`, `φ ≡ 0` (in
+  dimension `1`, where `Trace[σσ Hess u] = σ² u_xx`) meets every hypothesis the question lists,
+  so a second solution there answers "what about other solutions" for the class it describes.
+* The statement does not add "the second solution is not at most polynomially growing". That
+  follows from the uniqueness result quoted in the question (a classical solution is a viscosity
+  solution), and indeed from Tychonoff's uniqueness theorem under `|u| ≤ C e^{a x²}`.
+
+Status (known, true). Tychonoff (A. Tychonoff, *Théorèmes d'unicité pour l'équation de la
+chaleur*, Mat. Sb. 42 (1935), no. 2, 199–216) gives such a solution:
+`u (t, x) = ∑ₙ g⁽ⁿ⁾(t) x^(2n) / (2n)!` with `g t = exp (-t^(-2))` for `t > 0` and `g t = 0` for
+`t ≤ 0`. Cauchy estimates on the circle of radius `t/2` about `t` give
+`|g⁽ⁿ⁾(t)| ≤ n! (2/t)ⁿ exp (-2/(9 t²))`, so the series and its term-by-term derivatives converge
+locally uniformly for `t > 0`, `|u (t, x)| ≤ exp (2x²/t - 2/(9t²)) → 0` as `t → 0⁺` locally
+uniformly in `x`, `u_t = u_xx` term by term, and `u (t, 0) = g t ≠ 0` for `t > 0`. (Recalled, e.g.,
+in S. Scrobogna, arXiv:1801.05193, §1.)
 -/
 
 namespace OMA.S_mo_326854
@@ -64,11 +88,11 @@ def IsClassicalSolution (u : ℝ → ℝ → ℝ) : Prop :=
     1 / 2 * σ x ^ 2 * deriv (deriv (fun y => u t y)) x + μ x * deriv (fun y => u t y) x
 
 /-- **MathOverflow 326854.** Without a growth restriction the Kolmogorov equation (here with
-`σ ≡ √2`, `μ ≡ 0`, `φ ≡ 0`) has more than one classical solution: `u ≡ 0` and a solution that is
-not identically zero. -/
+`σ ≡ √2`, `μ ≡ 0`, `φ ≡ 0`) has more than one classical solution on `[0, ∞) × ℝ`: `u ≡ 0` and a
+solution that is not identically zero on `[0, ∞) × ℝ`. -/
 theorem main :
     IsClassicalSolution (fun _ _ => 0) ∧
-      ∃ u : ℝ → ℝ → ℝ, IsClassicalSolution u ∧ ∃ t x : ℝ, u t x ≠ 0 := by
+      ∃ u : ℝ → ℝ → ℝ, IsClassicalSolution u ∧ ∃ t x : ℝ, 0 ≤ t ∧ u t x ≠ 0 := by
   sorry
 
 end OMA.S_mo_326854
