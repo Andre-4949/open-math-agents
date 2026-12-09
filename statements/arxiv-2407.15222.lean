@@ -1,10 +1,14 @@
 import Mathlib
 
 /-!
-# Cuspidality from Fourier–Jacobi coefficients
+# Cuspidality from Fourier–Jacobi coefficients (positive weight)
 
 Soumya Das, "Fourier coefficients and cuspidality of modular forms: a new
-approach", Conjecture 1.3, https://arxiv.org/abs/2407.15222.
+approach", Conjecture 1.3, https://arxiv.org/abs/2407.15222 (v3, March 2026):
+
+> Let 1 ≤ r ≤ n − 1 and F ∈ M_k^n(Γ). Suppose that for any fixed r as above,
+> and for all but finitely many indices M ∈ GL_r(Z)\Λ_r, the FJ-coefficients
+> φ_{F,M} are cuspidal. Then F is cuspidal.
 
 We use `s = n - r` and `r`, both positive. The weight is written as `k / 2`
 for a natural number `k`, as in Section 2. Rational Fourier frequencies absorb
@@ -14,6 +18,31 @@ expansions of its Jacobi slash transforms are supported on positive-definite
 full indices. These transforms are obtained by embedding the lower-genus
 symplectic group and taking the same bottom-right block of the resulting
 Fourier expansion, as in Lemma 4.1 and (4.2)–(4.3).
+
+Positive weight (`0 < k`). Section 2 defines `M_k^n(Γ)` for `k ≥ 0`, and the
+conjecture itself states no weight bound, so read literally it includes
+weight 0. In degree `n ≥ 2` a holomorphic modular form of weight 0 is a
+constant (Koecher principle), and a nonzero constant `F = 1` is a
+counterexample: its only nonzero Fourier coefficient is at `T = 0`, so only
+the index `M = 0` is exceptional, yet `F` is not cuspidal. The literal
+version (without `0 < k`) is therefore false for this trivial reason only;
+the earlier version of this file encoded it, and its accepted disproof uses
+exactly this constant. The hypothesis `0 < k` removes the weight-0 slice and
+nothing else. Evidence that the author does not intend weight 0: the
+introduction says "We prove this conjecture for Γ = Γ_0^n(N) when r = n − 1",
+and the theorem proving it (Theorem 4.6) assumes `k ≥ (n − 1)/2`, which
+excludes weight 0 for every `n ≥ 2`. The bound of Theorem 4.6 is not added
+here, because the conjecture is stated without it; a reader who wants the
+weakest version should replace `0 < k` by `s + r - 1 ≤ k` (weight at least
+`(n - 1)/2`).
+
+Status: open as far as we know. Proved cases, both with `r = n - 1`:
+`Γ = Sp_n(Z)` with integral weight (Böcherer–Das, Math. Ann. 2014,
+Theorem 5.7, cited as [BD14] in the paper) and `Γ = Γ_0^n(N)` with weight
+`≥ (n - 1)/2` (Theorem 4.6).
+
+The hypothesis is stated for one fixed `r`, which is the reading of "for any
+fixed r as above".
 -/
 
 namespace OMA.S_arxiv_2407_15222
@@ -102,7 +131,7 @@ def SameIndexClass {r : ℕ} (A B : Square (Fin r) ℚ) : Prop :=
     B = (U.map (Int.cast : ℤ → ℚ))ᵀ * A * U.map (Int.cast : ℤ → ℚ)
 
 theorem main :
-    ∀ (s r N k : ℕ), 0 < s → 0 < r → 0 < N →
+    ∀ (s r N k : ℕ), 0 < s → 0 < r → 0 < N → 0 < k →
       ∀ (Γ : Subgroup (symplecticGroup (Genus s r) ℤ)), integralSymplectic N Γ →
       ∀ (j : SpMatrix (Genus s r) ℚ → Square (Genus s r) ℂ → ℂ)
         (F : Square (Genus s r) ℂ → ℂ)
