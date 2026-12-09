@@ -1,5 +1,43 @@
 import Mathlib
 
+/-!
+# Relative homotopy versus relative cohomology for maps of CW pairs
+
+Source: https://mathoverflow.net/questions/498270 (Mark Grant, 25 July 2025; CC BY-SA 4.0)
+
+The question (MathOverflow 498270, one revision, no answers) reads:
+  Let `f : (X,A) → (Y,B)` be a map of CW pairs such that `π_i(f) : π_i(X,A) → π_i(Y,B)` is an
+  isomorphism for `i < n` and an epimorphism for `i = n` (and for any choice of basepoint
+  `a ∈ A`). Is it then true that for any local coefficient system `𝒢` on `Y` the induced map of
+  relative cohomology groups with local coefficients
+  `f^* : H^i(Y,B;𝒢) → H^i(X,A;f^*𝒢)` is an isomorphism for `i < n` and a monomorphism for
+  `i = n`? I'd like a proof or a reference (or a counter-example!).
+
+Non-degeneracy hypotheses. Relative homotopy groups are only defined at basepoints of `A`, and
+a relative cube based at `a` lies in the path component of `a`. So without further hypotheses
+the homotopy conditions say nothing when `A = ∅`, or about path components of `X` that miss
+`A` or path components of `Y` that miss `B`. A first version of this statement had no such
+hypotheses, and its accepted refutation used `X = ∅`, `Y` a point, `A = B = ∅`; another
+refutation uses `X = A` a point, `Y` two points and `B` one of them (`H^0` fails). Neither says
+anything about the homotopy-theoretic content of the question. `main` therefore also assumes
+that `A` is nonempty and that every point of `X` (resp. `Y`) is joined by a path to a point of
+`A` (resp. `B`). These hypotheses are not in the post. In the reading where the post's `i`
+starts at `0` (with `π_0(X,A) = π_0(X)/π_0(A)`), they are stronger than the `i = 0` condition.
+They only exclude trivial failures, and they make the claim weaker, so a refutation of `main`
+refutes every reading of the post.
+
+Status (known, false, informal). The answer is still "no". Let `p : S¹ → S¹` be `z ↦ z²`,
+`X = Y = S¹`, `B = {1}` and `A = p⁻¹(B) = {1, -1}`, with two `0`-cells and two `1`-cells on
+`X` and one of each on `Y` (`p` is cellular). A covering map has the homotopy lifting property,
+so by Hatcher, Algebraic Topology, Theorem 4.41, `p_* : π_k(X, A, x₀) → π_k(Y, B, 1)` is a
+bijection for every `k ≥ 1` and both basepoints `x₀ ∈ A`. So the hypotheses hold for every `n`.
+With constant coefficients `ℤ`, cellular cochains give `H¹(Y,B) ≅ ℤ` and `H¹(X,A) ≅ ℤ²`, and
+no homomorphism `ℤ → ℤ²` is onto. So `f^*` is not an isomorphism in degree `1`. In the indexing
+below this refutes `main` at `n = 1`. This argument has not been formalized: Mathlib has no
+ready-made CW structure on the circle, no covering-space computation of these relative homotopy sets,
+and no computation of singular cohomology.
+-/
+
 namespace OMA.S_mo_498270
 
 open CategoryTheory
@@ -180,13 +218,19 @@ An integer check of the relative cellular matrices gave cohomology ranks
 `(0, 1, 1)` for the torus pair and `(0, 1, 0)` for the circle pair in degrees zero
 through two. It compared the restriction of the surviving edge generator with
 the restriction of the two-cell generator, which is zero.
+
+The hypotheses `hA`, `hX` and `hY` are not in the post; they exclude the empty pair and path
+components that the homotopy conditions cannot see. See the module header.
 -/
 theorem main : ∀ {X : Type u} {Y : Type v} [TopologicalSpace X] [TopologicalSpace Y]
     [T2Space X] [T2Space Y] [Topology.CWComplex (Set.univ : Set X)]
     [Topology.CWComplex (Set.univ : Set Y)]
     (A : Topology.CWComplex.Subcomplex (Set.univ : Set X))
     (B : Topology.CWComplex.Subcomplex (Set.univ : Set Y))
-    (f : C(X, Y)) (hf : Set.MapsTo f (A : Set X) (B : Set Y)) (n : ℕ)
+    (f : C(X, Y)) (hf : Set.MapsTo f (A : Set X) (B : Set Y))
+    (hA : (A : Set X).Nonempty)
+    (hX : ∀ x : X, ∃ a ∈ (A : Set X), Joined x a)
+    (hY : ∀ y : Y, ∃ b ∈ (B : Set Y), Joined y b) (n : ℕ)
     (hiso : ∀ (a : (A : Set X)) (j : ℕ), j + 1 < n + 1 →
       Function.Bijective (relativePiMap f hf a j))
     (hsurj : ∀ a : (A : Set X), Function.Surjective (relativePiMap f hf a n))
