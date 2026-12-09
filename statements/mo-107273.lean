@@ -7,38 +7,65 @@ Source: https://mathoverflow.net/questions/107273
 Asker: LMN
 Credit: @evnsnclr
 
-If a flat morphism between finite-type schemes over an arbitrary field has
-relative differentials locally free of rank n and every fiber has dimension n,
-must each source irreducible component contained in the inverse image of a
-target irreducible component have dimension n greater than that target component?
+The post compares Milne's definition (f locally of finite type, flat, and
+`Ω_{X/Y}` locally free "of rank the relative dimension", the Stacks Project
+definition) with Hartshorne's definition (III.10) of "smooth of relative
+dimension n", which adds condition (*): if `X' ⊂ X` and `Y' ⊂ Y` are irreducible
+components with `f(X') ⊂ Y'`, then `dim X' = dim Y' + n`. It asks: "In the
+situation of Hartshorne's definition, there is the extra hypothesis (*). Is this
+always satisfied, or are there just two definitions?"
 
-The opening sentence specifies finite-type schemes over an arbitrary field,
-so the two structure morphisms are locally of finite type and quasi-compact,
-and f commutes with them. Definition 1 asks for f to be locally of finite type.
-Definition 2 supplies flatness, local freeness of rank n, and the quantification
-over all pairs of irreducible components with the indicated image inclusion.
-On compatible affine opens the relative differential sheaf corresponds to the
-module of Kähler differentials of the section rings, so a local trivialization
-is expressed by an isomorphism of that module with n copies of the source
-section ring.
+Stated here: for a morphism of finite-type schemes over an arbitrary field that
+is flat, locally of finite type, has `Ω_{X/Y}` locally free of rank n, and has
+relative dimension n in the pointwise sense (every irreducible component of
+every fibre has dimension n), condition (*) holds.
 
-LMN specifies in comment 276269 that all fibers at all points of the target
-have the same finite dimension. This is the Krull dimension of each whole
-scheme-theoretic fiber, with n a natural number. The dimensions in the
-component formula are Krull dimensions of the subspaces.
+Formalization notes.
 
-Controls: Over R = 𝔽₂[s, r], compare the affine-plane projection with its
-disjoint union with Spec R[t, z]/(t² - s) over Spec R. The second chart is
-free over R[z] by the monic relation, so it is flat over R and has
-one-dimensional fibers. Its differential relation over R vanishes in
-characteristic two. A numerical check compared the differential ranks
-(2 on each chart), the whole fiber dimension (2 in both cases), and the
-component dimensions (4 for the projection and 4 and 3 for the union)
-with the required dimension 2 + 2 = 4. The union fails the component formula.
-
-Not stated here: the comparison using Milne's pointwise relative dimension,
-discussed in comment 276332, and the converse from the component condition.
-The theorem states the specific implication asked in comment 276269.
+* Relative dimension is pointwise. In comment 276269 the asker first glossed
+  "relative dimension n" as "all the fibers of f (at all points of the target)
+  have the same dimension". After D.-C. Cisinski's comment 276311 ("The
+  relative dimension of f is a function ... which is locally constant if f is
+  smooth in the EGA (or Milne) sense"), the asker wrote in comment 276332:
+  "when Milne (and as you say also EGA) says that '...is locally free of rank
+  the relative dimension' they mean for the relative dimension to be
+  interpreted not as a global property, but as the locally constant function
+  (on the domain)". So Milne's rank condition reads
+  `rank_x Ω_{X/Y} = dim_x(X_{f(x)})` at every `x : X` (Stacks Tag 02G1 gives
+  this for smooth morphisms). With the relative dimension identically n this is
+  `Ω_{X/Y}` locally free of rank n together with `dim_x(X_{f(x)}) = n` for all
+  x, which is the same as: every nonempty fibre is equidimensional of
+  dimension n (Stacks Tag 02NJ, "relative dimension d"; over a field
+  `dim_x` is the largest dimension of an irreducible component through x,
+  Stacks Tag 0A21). That is hypothesis `hRelDim` below; empty fibres impose
+  nothing.
+* The previous version of this file used the whole-fibre reading of comment
+  276269, `topologicalKrullDim (f.fiber y) = n` for every y. That reading
+  is answered "no" by the merged disproof (#224923): `Spec (𝔽₂[x] × 𝔽₂[ε])` over
+  `𝔽₂` with n = 1 has a dual-number component of dimension 0 whose
+  differentials have rank 1. That morphism is not smooth in Milne's sense,
+  and it does not satisfy `hRelDim`: its only fibre has an irreducible
+  component of dimension 0.
+* Without any fibre-dimension hypothesis the answer is "no" (comment 276309:
+  `Spec K → Spec k` for a finite inseparable extension K/k has `Ω` of positive
+  rank n and fibre dimension 0). So some fibre-dimension condition is needed,
+  and the pointwise one is the one in Milne's definition.
+* Ambient conventions are as before. The opening sentence specifies
+  finite-type schemes over an arbitrary field k, so both structure morphisms
+  are locally of finite type and quasi-compact, and f commutes with them.
+  `Ω_{X/Y}` is locally free of rank n when, around every point, compatible
+  affine opens give an isomorphism of the Kähler differentials of the section
+  rings with n copies of the source section ring. Dimensions are topological
+  Krull dimensions of subspaces. `f.fiber y` is the scheme-theoretic fibre;
+  it is homeomorphic to `f ⁻¹' {y}` (`Scheme.Hom.fiberHomeo`).
+* Status: known. Flatness lifts generalizations (Stacks Tag 03HV), so the
+  generic point ξ of X' maps to the generic point η of Y'. Then
+  `dim X' = trdeg_k κ(ξ) = trdeg_k κ(η) + trdeg_{κ(η)} κ(ξ)` (Stacks Tag 0A21),
+  and `trdeg_{κ(η)} κ(ξ) = dim_ξ(X_η) = n` (Stacks Tag 02FX, since ξ is a
+  generic point of `X_η`). The rank hypothesis on `Ω` is not needed for (*).
+* Not stated: the converse (Hartshorne's (*) forces every fibre to be
+  equidimensional of dimension n, so Definition 2 implies Definition 1),
+  which grp sketches in comment 276354 via EGA IV₃ 14.3.10.
 -/
 
 namespace OMA.S_mo_107273
@@ -54,13 +81,19 @@ def RelativeDifferentialsLocallyFreeOfRank {X Y : Scheme.{u}} (f : X ⟶ Y) (n :
     Nonempty (CommRingCat.KaehlerDifferential (f.appLE U V e) ≃ₗ[Γ(X, V)]
       (Fin n → Γ(X, V)))
 
+/-- Relative dimension n in the pointwise sense: every irreducible component of
+every fibre has dimension n (Stacks Tag 02NJ). -/
+def HasRelativeDimension {X Y : Scheme.{u}} (f : X ⟶ Y) (n : ℕ) : Prop :=
+  ∀ (y : Y), ∀ Z ∈ irreducibleComponents (f.fiber y),
+    topologicalKrullDim Z = (n : WithBot ℕ∞)
+
 theorem main :
     ∀ (k : Type u) [Field k] {X Y : Scheme.{u}}
     (pX : X ⟶ Spec (CommRingCat.of k)) (pY : Y ⟶ Spec (CommRingCat.of k))
     [LocallyOfFiniteType pX] [QuasiCompact pX] [LocallyOfFiniteType pY] [QuasiCompact pY]
     (f : X ⟶ Y) (hf : f ≫ pY = pX) [LocallyOfFiniteType f] [Flat f] (n : ℕ)
     (hΩ : RelativeDifferentialsLocallyFreeOfRank f n)
-    (hFibers : ∀ y : Y, topologicalKrullDim (f.fiber y) = (n : WithBot ℕ∞))
+    (hRelDim : HasRelativeDimension f n)
     {C : Set X} {D : Set Y} (hC : C ∈ irreducibleComponents X)
     (hD : D ∈ irreducibleComponents Y) (hImage : f '' C ⊆ D),
     topologicalKrullDim C = topologicalKrullDim D + (n : WithBot ℕ∞) := by
