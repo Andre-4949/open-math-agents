@@ -22,6 +22,30 @@ It suffices to consider smooth metrics of the form
 `dx² + f(x)² dy²` with `f` strictly positive. The definitions use the
 coordinate formulas for the Levi-Civita connection and for the sectional
 curvature of the coordinate plane.
+
+Reading. The post asks: "Is there a notion of sectional curvature for
+graphs with the property that the sectional curvature of `Γ_{τ_k}`
+'converges' to the sectional curvature of `(M,g)` as `k → ∞`?" Here `τ` is
+"a simplicial complex together with a fixed homeomorphism to `M`", `τ_k` is
+its `k`-th barycentric subdivision, and `Γ_τ` is obtained "by forgetting
+about all cells except 0-cells and 1-cells". So, as written, the graphs are
+built topologically and carry no information about `g`: one triangulation
+serves every metric on `M`. The theorem below therefore answers the literal
+question with "no", and its proof is meant to be short: the same graph data
+would have to converge both to `0` (flat metric) and to `-1` (`f = exp`).
+The `estimate` deliberately does not take `g` as an argument, because a
+"notion of sectional curvature for graphs" sees only the graph.
+
+This differs from the setting of the paper the post cites (van der Hoorn,
+Cunningham, Lippner, Trugenberger, Krioukov, arXiv:2008.01209). There the
+graphs are random geometric graphs built from the metric (points from a
+Poisson process driven by the volume form of `g`, edges between points at
+`g`-distance below a threshold, optionally weighted by `g`-distance).
+Changing the graphs here so that they carry `g`-data (for example
+`g`-lengths of edges) does not give a better closed target: once the data
+determine `g`, an arbitrary comparison rule can recover `g` and output its
+curvature, so the answer becomes trivially "yes". What is left (a natural
+graph notion, as in the cited paper) has no fixed yes/no target.
 -/
 
 namespace OMA.S_mo_420635
